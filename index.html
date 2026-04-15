@@ -1,9 +1,248 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEB SCANNER PRO — SQL Automation Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>Dashboard Starting...</h1>
+
+  <!-- ===================== LEFT SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span>WSP</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-tooltip="Dashboard">
+        <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-tooltip="Users">
+        <i class="fa-solid fa-users"></i><span>Users</span>
+      </a>
+      <a href="#" class="nav-item" data-tooltip="Database">
+        <i class="fa-solid fa-database"></i><span>Database</span>
+      </a>
+      <a href="#" class="nav-item" data-tooltip="Security">
+        <i class="fa-solid fa-lock"></i><span>Security</span>
+      </a>
+      <a href="#" class="nav-item" data-tooltip="Logs">
+        <i class="fa-solid fa-file-lines"></i><span>Logs</span>
+      </a>
+      <a href="#" class="nav-item" data-tooltip="Settings">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN WRAPPER ===================== -->
+  <div class="main-wrapper" id="mainWrapper">
+
+    <!-- ============= TOP NAVBAR ============= -->
+    <header class="navbar" id="navbar">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <h1 class="navbar-title">
+        <i class="fa-solid fa-terminal"></i>
+        WEB SCANNER PRO<span class="accent">:</span> SQL AUTOMATION DASHBOARD
+      </h1>
+
+      <div class="navbar-right">
+        <!-- Action Buttons -->
+        <div class="navbar-actions">
+          <button class="btn btn-green" id="btnStartScan"><i class="fa-solid fa-play"></i> Start Scan</button>
+          <button class="btn btn-yellow" id="btnPause"><i class="fa-solid fa-pause"></i> Pause</button>
+          <button class="btn btn-blue" id="btnConfig"><i class="fa-solid fa-sliders"></i> Config</button>
+          <button class="btn btn-red" id="btnReports"><i class="fa-solid fa-file-export"></i> Reports</button>
+        </div>
+
+        <!-- Live Clock -->
+        <div class="live-clock" id="liveClock">
+          <i class="fa-regular fa-clock"></i>
+          <span id="clockDate">--</span>
+          <span id="clockTime">--:--:--</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge" id="notifBadge">3</span>
+        </button>
+
+        <!-- Admin Avatar -->
+        <div class="avatar" id="adminAvatar">
+          <img src="https://ui-avatars.com/api/?name=Admin&background=00ff88&color=0a0e27&bold=true&size=36" alt="Admin" />
+        </div>
+      </div>
+    </header>
+
+    <!-- ============= CONTENT AREA ============= -->
+    <main class="content">
+
+      <!-- -------- ANALYTICS CARDS -------- -->
+      <section class="cards-grid" id="analyticsCards">
+        <!-- Card 1 -->
+        <div class="card card-green" id="cardUrlsLoaded">
+          <div class="card-icon"><i class="fa-solid fa-link"></i></div>
+          <div class="card-body">
+            <p class="card-label">Total URLs Loaded</p>
+            <h2 class="card-value" data-target="12847">0</h2>
+            <div class="card-chart"><canvas id="miniChart1"></canvas></div>
+            <p class="card-status"><i class="fa-solid fa-arrow-up"></i> 12% from last scan</p>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="card card-blue" id="cardUrlsScanned">
+          <div class="card-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <div class="card-body">
+            <p class="card-label">Total URLs Scanned</p>
+            <h2 class="card-value" data-target="9531">0</h2>
+            <div class="card-chart"><canvas id="miniChart2"></canvas></div>
+            <p class="card-status"><i class="fa-solid fa-spinner fa-spin"></i> Scanning in progress</p>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="card card-red" id="cardVulnerabilities">
+          <div class="card-icon"><i class="fa-solid fa-bug"></i></div>
+          <div class="card-body">
+            <p class="card-label">Vulnerabilities Found</p>
+            <h2 class="card-value" data-target="237">0</h2>
+            <div class="card-chart"><canvas id="miniChart3"></canvas></div>
+            <p class="card-status"><i class="fa-solid fa-triangle-exclamation"></i> 14 Critical</p>
+          </div>
+        </div>
+        <!-- Card 4 -->
+        <div class="card card-yellow" id="cardScanSpeed">
+          <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+          <div class="card-body">
+            <p class="card-label">Scan Speed (URLs/Min)</p>
+            <h2 class="card-value" data-target="482">0</h2>
+            <div class="card-chart"><canvas id="miniChart4"></canvas></div>
+            <p class="card-status"><i class="fa-solid fa-gauge-high"></i> Optimal performance</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------- LIVE SCAN TABLE -------- -->
+      <section class="panel" id="liveScanPanel">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-radar"></i> Live Scan &amp; Vulnerability Log</h3>
+          <div class="panel-actions">
+            <button class="btn-sm" id="btnRefreshTable"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <button class="btn-sm" id="btnExportCSV"><i class="fa-solid fa-download"></i> Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table id="scanTable">
+            <thead>
+              <tr>
+                <th>URL</th>
+                <th>Threat Status</th>
+                <th>SQL Risk Score</th>
+                <th>XSS</th>
+                <th>Date</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="scanTableBody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- -------- BOTTOM GRID: SQL ENGINE + PERFORMANCE -------- -->
+      <section class="bottom-grid">
+
+        <!-- SQL Engine Panel -->
+        <div class="panel sql-engine" id="sqlEnginePanel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-code"></i> SQL Engine Monitor</h3>
+          </div>
+          <div class="terminal" id="sqlTerminal">
+            <div class="terminal-line"><span class="prompt">root@wsp $</span> SELECT * FROM scan_results WHERE risk &gt; 7;</div>
+            <div class="terminal-line result">→ 14 rows returned — 3.2 ms</div>
+            <div class="terminal-line"><span class="prompt">root@wsp $</span> SHOW TABLES LIKE '%vuln%';</div>
+            <div class="terminal-line result">→ vuln_log, vuln_archive, vuln_summary</div>
+            <div class="terminal-line"><span class="prompt">root@wsp $</span> EXPLAIN ANALYZE scan_queue;</div>
+            <div class="terminal-line result">→ Seq Scan — cost=0.00..18.50 rows=850</div>
+            <div class="terminal-line blink"><span class="prompt">root@wsp $</span> <span class="cursor">_</span></div>
+          </div>
+          <div class="sql-stats">
+            <div class="stat-item">
+              <span class="stat-num" id="statTestCases">1,248</span>
+              <span class="stat-label">Test Cases Executed</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num" id="statQueryTime">2.4 ms</span>
+              <span class="stat-label">Avg Query Time</span>
+            </div>
+          </div>
+          <div class="sql-charts-row">
+            <div class="doughnut-wrap">
+              <canvas id="vulnDoughnut"></canvas>
+            </div>
+            <div class="vuln-dist" id="vulnDistribution">
+              <p><span class="dot dot-critical"></span> Critical <strong>14</strong></p>
+              <p><span class="dot dot-high"></span> High <strong>53</strong></p>
+              <p><span class="dot dot-medium"></span> Medium <strong>98</strong></p>
+              <p><span class="dot dot-low"></span> Low <strong>72</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Section -->
+        <div class="panel performance" id="performancePanel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-line"></i> Scan Performance Matrix (URLs per Minute)</h3>
+          </div>
+          <div class="perf-chart-wrap">
+            <canvas id="perfLineChart"></canvas>
+          </div>
+          <div class="heatmap-section">
+            <h4><i class="fa-solid fa-fire"></i> Threat Heatmap</h4>
+            <div class="heatmap" id="heatmap">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+          <div class="vuln-indicators">
+            <span class="indicator ind-safe"><i class="fa-solid fa-circle-check"></i> Safe: 9,294</span>
+            <span class="indicator ind-warning"><i class="fa-solid fa-circle-exclamation"></i> Warning: 126</span>
+            <span class="indicator ind-danger"><i class="fa-solid fa-circle-xmark"></i> Danger: 111</span>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2026 WEB SCANNER PRO — SQL Automation Dashboard. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- Custom script -->
+  <script src="script.js"></script>
 </body>
 </html>
